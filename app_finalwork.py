@@ -4,7 +4,7 @@ import random
 from datetime import datetime
 import streamlit.components.v1 as components
 
-# 1. 網頁基本設定（側邊欄預設收合，讓手機版第一眼聚焦在主畫面預算輸入）
+# 1. 網頁基本設定
 st.set_page_config(
     page_title="大學生省錢吃飯推薦系統",
     page_icon="🍱",
@@ -12,7 +12,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# 手機版 RWD 微調、下拉選單完整顯示、以及將側欄展開按鈕改為三條線（☰）
+# 手機版 RWD 微調與下拉選單文字完整換行
 st.markdown("""
     <style>
         .block-container {
@@ -23,24 +23,6 @@ st.markdown("""
         div[data-baseweb="select"] span {
             white-space: normal !important;
             line-height: 1.4 !important;
-        }
-        /* 支援新舊版 Streamlit：把左上角側欄展開按鈕改為明顯的三條線（☰） */
-        [data-testid="stSidebarCollapsedControl"] svg,
-        [data-testid="collapsedControl"] svg {
-            display: none !important;
-        }
-        [data-testid="stSidebarCollapsedControl"] button::after,
-        [data-testid="collapsedControl"] button::after,
-        [data-testid="collapsedControl"]::after {
-            content: "☰";
-            font-size: 1.5rem;
-            font-weight: bold;
-            line-height: 1;
-            color: inherit;
-        }
-        [data-testid="stSidebarCollapsedControl"] button,
-        [data-testid="collapsedControl"] {
-            padding: 0.3rem 0.6rem !important;
         }
     </style>
 """, unsafe_allow_html=True)
@@ -184,7 +166,7 @@ if "candidate_meal" not in st.session_state:
 AREA_OPTIONS = ["光華商圈", "忠孝東路217巷", "建國南路一段", "八德路二段巷弄", "校內學餐", "其他區域"]
 
 # ==========================================
-# 左側邊欄：僅保留進階功能（新增自訂餐點）
+# 左側邊欄：新增自訂餐點
 # ==========================================
 with st.sidebar:
     st.header("➕ 新增自訂餐點")
