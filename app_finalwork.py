@@ -12,33 +12,91 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# 方案一：暖心便當風背景配色 ＋ 手機版 RWD 微調 ＋ 下拉選單完整換行
+# 支援淺色模式（暖心便當風）與深色模式（深夜食堂風）自動切換 ＋ RWD 與下拉選單優化
 st.markdown("""
     <style>
-        /* 主畫面背景顏色（柔和暖米色）與深色文字對比保護 */
+        /* === 預設：淺色模式（暖心便當風） === */
         .stApp {
             background-color: #FFFDF7;
             color: #2C2520;
         }
-        /* 頂部系統列透明融合 */
         header[data-testid="stHeader"] {
-            background-color: rgba(255, 253, 247, 0.85);
+            background-color: transparent !important;
         }
-        /* 左側邊欄背景顏色（淺奶茶色） */
         [data-testid="stSidebar"] {
             background-color: #F7F1E5;
         }
-        /* 主要按鈕改為焦糖暖橘色 */
+        /* 讓輸入框與下拉選單在淺色模式下維持乾淨白底黑字 */
+        div[data-baseweb="input"] > div,
+        div[data-baseweb="select"] > div {
+            background-color: #FFFFFF !important;
+            color: #2C2520 !important;
+            border-color: #E2D6C5 !important;
+        }
+        /* 主要按鈕（焦糖暖橘色） */
         .stButton > button[kind="primary"] {
             background-color: #E67E22;
             border-color: #E67E22;
-            color: white;
+            color: #FFFFFF !important;
         }
         .stButton > button[kind="primary"]:hover {
             background-color: #D35400;
             border-color: #D35400;
-            color: white;
+            color: #FFFFFF !important;
         }
+
+        /* === 自動偵測系統深色模式（深夜食堂暖黑風） === */
+        @media (prefers-color-scheme: dark) {
+            .stApp {
+                background-color: #1C1917 !important;
+                color: #F5F5F4 !important;
+            }
+            header[data-testid="stHeader"] {
+                background-color: transparent !important;
+            }
+            [data-testid="stSidebar"] {
+                background-color: #292524 !important;
+            }
+            /* 深色模式下的所有文字標題與指標數字 */
+            h1, h2, h3, h4, p, label, span,
+            [data-testid="stMetricValue"],
+            [data-testid="stMetricLabel"] {
+                color: #F5F5F4 !important;
+            }
+            /* 深色模式下的數字輸入框與下拉選單（深炭灰底＋柔白字＋暖棕邊框） */
+            div[data-baseweb="input"] > div,
+            div[data-baseweb="select"] > div {
+                background-color: #292524 !important;
+                color: #F5F5F4 !important;
+                border-color: #44403C !important;
+            }
+            div[data-baseweb="input"] input {
+                color: #F5F5F4 !important;
+                -webkit-text-fill-color: #F5F5F4 !important;
+            }
+            /* 深色模式下的次要按鈕 */
+            .stButton > button[kind="secondary"] {
+                background-color: #292524 !important;
+                color: #F5F5F4 !important;
+                border-color: #57534E !important;
+            }
+            .stButton > button[kind="secondary"]:hover {
+                border-color: #EA580C !important;
+                color: #FDBA74 !important;
+            }
+            /* 深色模式下的主要按鈕（亮琥珀橘） */
+            .stButton > button[kind="primary"] {
+                background-color: #EA580C !important;
+                border-color: #EA580C !important;
+                color: #FFFFFF !important;
+            }
+            .stButton > button[kind="primary"]:hover {
+                background-color: #C2410C !important;
+                border-color: #C2410C !important;
+            }
+        }
+
+        /* === 共通版面與 RWD 優化 === */
         .block-container {
             padding-top: 2rem;
             padding-bottom: 2rem;
