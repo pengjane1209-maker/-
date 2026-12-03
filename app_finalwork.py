@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import random
 from datetime import datetime
+import streamlit.components.v1 as components
 
 # 1. 網頁基本設定（側邊欄預設收合，讓手機版第一眼聚焦在主畫面預算輸入）
 st.set_page_config(
@@ -23,16 +24,21 @@ st.markdown("""
             white-space: normal !important;
             line-height: 1.4 !important;
         }
-        /* 把左上角側欄展開按鈕的預設雙箭頭隱藏，改成明顯的三條線（☰） */
+        /* 支援新舊版 Streamlit：把左上角側欄展開按鈕改為明顯的三條線（☰） */
+        [data-testid="stSidebarCollapsedControl"] svg,
         [data-testid="collapsedControl"] svg {
             display: none !important;
         }
+        [data-testid="stSidebarCollapsedControl"] button::after,
+        [data-testid="collapsedControl"] button::after,
         [data-testid="collapsedControl"]::after {
             content: "☰";
             font-size: 1.5rem;
             font-weight: bold;
             line-height: 1;
+            color: inherit;
         }
+        [data-testid="stSidebarCollapsedControl"] button,
         [data-testid="collapsedControl"] {
             padding: 0.3rem 0.6rem !important;
         }
@@ -185,7 +191,7 @@ with st.sidebar:
     st.caption("發現北科大附近有新的平價美食？隨時手動加入推薦清單！")
     with st.form("add_meal_form", clear_on_submit=True):
         custom_name = st.text_input("店家與餐點名稱", placeholder="例如：校門口早餐店 - 鮪魚蛋餅")
-        custom_price = st.number_input("餐點價格（元）", min_value=1, max_value=1000, value=60, step=5)
+        custom_price = st.number_input("餐點價格（元）", min_value=1, max_value=1000, value=60, step=1, format="%d")
         custom_types = st.multiselect(
             "適合用餐時段（可複選）",
             ["早餐", "午餐", "晚餐"],
@@ -220,7 +226,7 @@ st.markdown("專為**國立臺北科技大學學生**打造的智慧餐費管家
 
 st.divider()
 
-# 頂部三欄：左邊直接輸入今日總預算，中間顯示已花費，右邊顯示剩餘預算
+# 頂部三欄：左邊直接輸入今日總預算（支援長按連按），中間顯示已花費，右邊顯示剩餘預算
 col_m1, col_m2, col_m3 = st.columns([1.1, 1, 1])
 with col_m1:
     total_budget = st.number_input(
@@ -230,8 +236,43 @@ with col_m1:
         value=100,
         step=1,
         format="%d",
-        help="請直接輸入整數金額，或點擊右側 - / + 按鈕每次微調 1 元"
+        help="請直接輸入整數金額，或長按右側 - / + 按鈕連續加減 1 元"
     )
+    # 注入 JavaScript 讓原生 - / + 按鈕支援長按連續加減
+    components.html("""
+        <script>
+        const doc = window.parent.document;
+        let holdTimer = null;
+        let repeatInterval = null;
+
+        function bindLongPress() {
+            const buttons = doc.querySelectorAll('div[data-testid="stNumberInput"] button');
+            buttons.forEach(btn => {
+                if (btn.dataset.longPressBound) return;
+                btn.dataset.longPressBound = "true";
+
+                const startHold = () => {
+                    holdTimer = setTimeout(() => {
+                        repeatInterval = setInterval(() => {
+                            btn.click();
+                        }, 80);
+                    }, 350);
+                };
+                const stopHold = () => {
+                    clearTimeout(holdTimer);
+                    clearInterval(repeatInterval);
+                };
+
+                btn.addEventListener('mousedown', startHold);
+                btn.addEventListener('touchstart', startHold, {passive: true});
+                btn.addEventListener('mouseup', stopHold);
+                btn.addEventListener('mouseleave', stopHold);
+                btn.addEventListener('touchend', stopHold);
+            });
+        }
+        setInterval(bindLongPress, 500);
+        </script>
+    """, height=0, width=0)
 
 # 即時計算已花費與剩餘預算
 spent_money = sum(int(item["價格"]) for item in st.session_state.history)
@@ -321,10 +362,9 @@ with left_col:
 
     st.divider()
 
-# 方式 B：手動自行決定下拉選單（全寬排列＋精簡標籤，手機與電腦皆完整顯示）
+    # 方式 B：手動自行決定下拉選單（全寬排列＋精簡標籤，手機與電腦皆完整顯示）
     st.markdown("#### 👆 或是自己從預算內清單直接挑選：")
     if len(filtered_meals) > 0:
-        # 簡化店名（去掉過長的後綴）並把價格放最前面，一眼看清
         def format_meal_label(m):
             short_name = (
                 m["店家與餐點"]
@@ -341,7 +381,6 @@ with left_col:
             format_func=lambda i: meal_labels[i],
             label_visibility="collapsed"
         )
-        # 顯示所選餐點的完整區域與地址預覽
         preview_meal = filtered_meals[chosen_idx]
         st.caption(f"📍 {preview_meal['區域']}（{preview_meal['店家地址']}）")
 
