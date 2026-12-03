@@ -3,15 +3,15 @@ import pandas as pd
 import random
 from datetime import datetime
 
-# 1. 網頁基本設定（含手機版側邊欄預設展開設定）
+# 1. 網頁基本設定（側邊欄預設收合，讓手機版第一眼聚焦在主畫面預算輸入）
 st.set_page_config(
     page_title="大學生省錢吃飯推薦系統",
     page_icon="🍱",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="collapsed"
 )
 
-# 手機版 RWD 留白微調，讓手機螢幕第一眼就能看到重點資訊
+# 手機版 RWD 留白微調
 st.markdown("""
     <style>
         .block-container {
@@ -142,7 +142,7 @@ if "meals_db" not in st.session_state:
         {"店家與餐點": "蔣老爹麵食忠孝新生店 - 蔥香番茄牛五花麵", "價格": 190, "時段": "午餐 / 晚餐", "區域": "光華商圈", "店家地址": "臺北市中正區臨沂街3巷19號"},
         {"店家與餐點": "蔣老爹麵食忠孝新生店 - 牛霸王牛肉麵", "價格": 200, "時段": "午餐 / 晚餐", "區域": "光華商圈", "店家地址": "臺北市中正區臨沂街3巷19號"},
 
-        # === 8. 雞肉本家 光華店（光華商圈，已刪除雞肉飯小/大） ===
+        # === 8. 雞肉本家 光華店（光華商圈） ===
         {"店家與餐點": "雞肉本家 光華店 - 雙拼雞肉飯", "價格": 100, "時段": "午餐 / 晚餐", "區域": "光華商圈", "店家地址": "臺北市中正區八德路一段82巷9弄22號"},
         {"店家與餐點": "雞肉本家 光華店 - 招牌雞肉飯", "價格": 125, "時段": "午餐 / 晚餐", "區域": "光華商圈", "店家地址": "臺北市中正區八德路一段82巷9弄22號"},
         {"店家與餐點": "雞肉本家 光華店 - 獅子頭飯", "價格": 125, "時段": "午餐 / 晚餐", "區域": "光華商圈", "店家地址": "臺北市中正區八德路一段82巷9弄22號"},
@@ -160,22 +160,9 @@ if "candidate_meal" not in st.session_state:
 AREA_OPTIONS = ["光華商圈", "忠孝東路217巷", "建國南路一段", "八德路二段巷弄", "校內學餐", "其他區域"]
 
 # ==========================================
-# 左側邊欄：預算設定與新增自訂餐點
+# 左側邊欄：僅保留進階功能（新增自訂餐點）
 # ==========================================
 with st.sidebar:
-    st.header("⚙️ 預算與條件設定")
-    
-    total_budget = st.number_input(
-        "今日餐費總預算（新臺幣／元）",
-        min_value=0,
-        max_value=2000,
-        value=100,
-        step=10,
-        help="輸入金額後按 Enter 鍵，右側預算與推薦範圍會立刻更新"
-    )
-
-    st.divider()
-
     st.header("➕ 新增自訂餐點")
     st.caption("發現北科大附近有新的平價美食？隨時手動加入推薦清單！")
     with st.form("add_meal_form", clear_on_submit=True):
@@ -207,22 +194,30 @@ with st.sidebar:
                 st.success(f"已成功將「{custom_name}」加入推薦池！")
                 st.rerun()
 
-# 即時計算已花費與剩餘預算
-spent_money = sum(int(item["價格"]) for item in st.session_state.history)
-remaining_budget = int(total_budget) - spent_money
-
 # ==========================================
-# 主畫面區
+# 主畫面區：第一眼就能直接輸入今日總預算！
 # ==========================================
 st.title("🍱 大學生省錢吃飯推薦系統")
 st.markdown("專為**國立臺北科技大學學生**打造的智慧餐費管家 —— 解決每天不知道吃什麼的煩惱，告別月底吃土危機！ *(第一組：我要吃貢丸)*")
 
 st.divider()
 
-# 頂部三張美觀數據卡片
-col_m1, col_m2, col_m3 = st.columns(3)
+# 頂部三欄：左邊直接輸入今日總預算，中間顯示已花費，右邊顯示剩餘預算
+col_m1, col_m2, col_m3 = st.columns([1.1, 1, 1])
 with col_m1:
-    st.metric(label="💰 今日餐費總預算", value=f"{total_budget} 元")
+    total_budget = st.number_input(
+        "💰 設定今日餐費總預算（元）",
+        min_value=0,
+        max_value=2000,
+        value=100,
+        step=10,
+        help="輸入金額後按 Enter 或點旁邊，下方可選餐點會立刻過濾"
+    )
+
+# 即時計算已花費與剩餘預算
+spent_money = sum(int(item["價格"]) for item in st.session_state.history)
+remaining_budget = int(total_budget) - spent_money
+
 with col_m2:
     st.metric(
         label="🧾 今日已花費金額",
@@ -272,7 +267,7 @@ with left_col:
     # 顯示候選餐點卡片，讓使用者決定「吃這餐」或「換一項」
     cand = st.session_state.candidate_meal
     if cand == "EMPTY":
-        st.error("😭 **預算不足！** 目前剩餘預算無法購買符合條件的餐點，建議前往超商尋找友善食光即期優惠，或調整預算與條件！")
+        st.error("😭 **預算不足！** 目前剩餘預算無法購買符合條件的餐點，建議前往超商尋找友善食光即期優惠，或調高上方總預算與放寬條件！")
     elif isinstance(cand, dict):
         if int(cand["價格"]) > remaining_budget:
             st.warning(f"⚠️ 剛抽中的「{cand['店家與餐點']}（{cand['價格']}元）」已超過目前剩餘預算（{remaining_budget}元），請重新抽取喔！")
