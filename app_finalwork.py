@@ -12,9 +12,33 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# 手機版 RWD 微調與下拉選單文字完整換行
+# 方案一：暖心便當風背景配色 ＋ 手機版 RWD 微調 ＋ 下拉選單完整換行
 st.markdown("""
     <style>
+        /* 主畫面背景顏色（柔和暖米色）與深色文字對比保護 */
+        .stApp {
+            background-color: #FFFDF7;
+            color: #2C2520;
+        }
+        /* 頂部系統列透明融合 */
+        header[data-testid="stHeader"] {
+            background-color: rgba(255, 253, 247, 0.85);
+        }
+        /* 左側邊欄背景顏色（淺奶茶色） */
+        [data-testid="stSidebar"] {
+            background-color: #F7F1E5;
+        }
+        /* 主要按鈕改為焦糖暖橘色 */
+        .stButton > button[kind="primary"] {
+            background-color: #E67E22;
+            border-color: #E67E22;
+            color: white;
+        }
+        .stButton > button[kind="primary"]:hover {
+            background-color: #D35400;
+            border-color: #D35400;
+            color: white;
+        }
         .block-container {
             padding-top: 2rem;
             padding-bottom: 2rem;
