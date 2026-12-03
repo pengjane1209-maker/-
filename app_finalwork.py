@@ -12,10 +12,10 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# 支援淺色模式（暖心便當風）與深色模式（深夜食堂風）自動切換 ＋ RWD 與下拉選單優化
+# 智慧雙模式配色（淺色：暖心便當風 ／ 深色：溫潤暖石板灰，非死黑）＋ RWD 與下拉選單優化
 st.markdown("""
     <style>
-        /* === 預設：淺色模式（暖心便當風） === */
+        /* === 1. 預設淺色模式（暖心便當風） === */
         .stApp {
             background-color: #FFFDF7;
             color: #2C2520;
@@ -26,77 +26,68 @@ st.markdown("""
         [data-testid="stSidebar"] {
             background-color: #F7F1E5;
         }
-        /* 讓輸入框與下拉選單在淺色模式下維持乾淨白底黑字 */
+        /* 淺色模式下的輸入框與下拉選單（乾淨白底＋深褐字＋暖米邊框） */
         div[data-baseweb="input"] > div,
         div[data-baseweb="select"] > div {
             background-color: #FFFFFF !important;
             color: #2C2520 !important;
-            border-color: #E2D6C5 !important;
+            border-color: #DFD3C3 !important;
+        }
+        div[data-baseweb="input"] input {
+            color: #2C2520 !important;
+            -webkit-text-fill-color: #2C2520 !important;
         }
         /* 主要按鈕（焦糖暖橘色） */
         .stButton > button[kind="primary"] {
-            background-color: #E67E22;
-            border-color: #E67E22;
+            background-color: #E67E22 !important;
+            border-color: #E67E22 !important;
             color: #FFFFFF !important;
         }
         .stButton > button[kind="primary"]:hover {
-            background-color: #D35400;
-            border-color: #D35400;
+            background-color: #D35400 !important;
+            border-color: #D35400 !important;
             color: #FFFFFF !important;
         }
 
-        /* === 自動偵測系統深色模式（深夜食堂暖黑風） === */
-        @media (prefers-color-scheme: dark) {
-            .stApp {
-                background-color: #1C1917 !important;
-                color: #F5F5F4 !important;
-            }
-            header[data-testid="stHeader"] {
-                background-color: transparent !important;
-            }
-            [data-testid="stSidebar"] {
-                background-color: #292524 !important;
-            }
-            /* 深色模式下的所有文字標題與指標數字 */
-            h1, h2, h3, h4, p, label, span,
-            [data-testid="stMetricValue"],
-            [data-testid="stMetricLabel"] {
-                color: #F5F5F4 !important;
-            }
-            /* 深色模式下的數字輸入框與下拉選單（深炭灰底＋柔白字＋暖棕邊框） */
-            div[data-baseweb="input"] > div,
-            div[data-baseweb="select"] > div {
-                background-color: #292524 !important;
-                color: #F5F5F4 !important;
-                border-color: #44403C !important;
-            }
-            div[data-baseweb="input"] input {
-                color: #F5F5F4 !important;
-                -webkit-text-fill-color: #F5F5F4 !important;
-            }
-            /* 深色模式下的次要按鈕 */
-            .stButton > button[kind="secondary"] {
-                background-color: #292524 !important;
-                color: #F5F5F4 !important;
-                border-color: #57534E !important;
-            }
-            .stButton > button[kind="secondary"]:hover {
-                border-color: #EA580C !important;
-                color: #FDBA74 !important;
-            }
-            /* 深色模式下的主要按鈕（亮琥珀橘） */
-            .stButton > button[kind="primary"] {
-                background-color: #EA580C !important;
-                border-color: #EA580C !important;
-                color: #FFFFFF !important;
-            }
-            .stButton > button[kind="primary"]:hover {
-                background-color: #C2410C !important;
-                border-color: #C2410C !important;
-            }
+        /* === 2. 深色模式（僅在明確為深色主題時觸發，採用有層次的暖石板灰 #2B2927） === */
+        [data-theme="dark"] .stApp,
+        html[data-theme="dark"] .stApp {
+            background-color: #2B2927 !important;
+            color: #F5F3F0 !important;
+        }
+        [data-theme="dark"] [data-testid="stSidebar"],
+        html[data-theme="dark"] [data-testid="stSidebar"] {
+            background-color: #35322F !important;
+        }
+        [data-theme="dark"] h1, [data-theme="dark"] h2, [data-theme="dark"] h3,
+        [data-theme="dark"] h4, [data-theme="dark"] p, [data-theme="dark"] label,
+        [data-theme="dark"] [data-testid="stMetricValue"],
+        [data-theme="dark"] [data-testid="stMetricLabel"] {
+            color: #F5F3F0 !important;
+        }
+        /* 深色模式下輸入框與選單比背景亮一階（#3C3935），清楚看得出框線不漏看 */
+        [data-theme="dark"] div[data-baseweb="input"] > div,
+        [data-theme="dark"] div[data-baseweb="select"] > div {
+            background-color: #3C3935 !important;
+            color: #F5F3F0 !important;
+            border: 1px solid #635E57 !important;
+        }
+        [data-theme="dark"] div[data-baseweb="input"] input {
+            color: #F5F3F0 !important;
+            -webkit-text-fill-color: #F5F3F0 !important;
+        }
+        /* 深色模式下的次要按鈕 */
+        [data-theme="dark"] .stButton > button[kind="secondary"] {
+            background-color: #3C3935 !important;
+            color: #F5F3F0 !important;
+            border: 1px solid #635E57 !important;
+        }
+        [data-theme="dark"] .stButton > button[kind="secondary"]:hover {
+            border-color: #F39C12 !important;
+            color: #FDEBD0 !important;
         }
 
-        /* === 共通版面與 RWD 優化 === */
+        /* === 3. 共通版面與 RWD 優化 === */
         .block-container {
             padding-top: 2rem;
             padding-bottom: 2rem;
@@ -108,6 +99,31 @@ st.markdown("""
         }
     </style>
 """, unsafe_allow_html=True)
+
+# 注入背景主題同步器：讓系統深淺色與 Streamlit 手動切換都能精準對應，絕不誤判
+components.html("""
+    <script>
+    const parentDoc = window.parent.document;
+    function syncThemeAttribute() {
+        // 偵測 Streamlit 實際套用的背景色亮度，判斷目前網頁處於淺色或深色模式
+        const appEl = parentDoc.querySelector('.stApp');
+        if (!appEl) return;
+        const stTheme = parentDoc.documentElement.getAttribute('data-theme');
+        const prefersDark = window.parent.matchMedia && window.parent.matchMedia('(prefers-color-scheme: dark)').matches;
+        // 檢查使用者是否已在 Streamlit 選單手動指定主題
+        const savedTheme = window.parent.localStorage.getItem('stActiveTheme-/-v1');
+        let isDark = false;
+        if (savedTheme) {
+            isDark = savedTheme.includes('Dark');
+        } else {
+            isDark = prefersDark;
+        }
+        parentDoc.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    }
+    syncThemeAttribute();
+    setInterval(syncThemeAttribute, 600);
+    </script>
+""", height=0, width=0)
 
 # 2. 初始化系統記憶狀態（含 8 家北科大周邊真實店家，共 110 道餐點）
 if "meals_db" not in st.session_state:
