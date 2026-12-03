@@ -11,12 +11,30 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# 手機版 RWD 留白微調
+# 手機版 RWD 微調、下拉選單完整顯示、以及將側欄展開按鈕改為三條線（☰）
 st.markdown("""
     <style>
         .block-container {
             padding-top: 2rem;
             padding-bottom: 2rem;
+        }
+        /* 讓下拉選單項目文字在手機上也能完整顯示不截斷 */
+        div[data-baseweb="select"] span {
+            white-space: normal !important;
+            line-height: 1.4 !important;
+        }
+        /* 把左上角側欄展開按鈕的預設雙箭頭隱藏，改成明顯的三條線（☰） */
+        [data-testid="collapsedControl"] svg {
+            display: none !important;
+        }
+        [data-testid="collapsedControl"]::after {
+            content: "☰";
+            font-size: 1.5rem;
+            font-weight: bold;
+            line-height: 1;
+        }
+        [data-testid="collapsedControl"] {
+            padding: 0.3rem 0.6rem !important;
         }
     </style>
 """, unsafe_allow_html=True)
@@ -210,8 +228,9 @@ with col_m1:
         min_value=0,
         max_value=2000,
         value=100,
-        step=10,
-        help="輸入金額後按 Enter 或點旁邊，下方可選餐點會立刻過濾"
+        step=1,
+        format="%d",
+        help="請直接輸入整數金額，或點擊右側 - / + 按鈕每次微調 1 元"
     )
 
 # 即時計算已花費與剩餘預算
@@ -302,30 +321,41 @@ with left_col:
 
     st.divider()
 
-    # 方式 B：手動自行決定下拉選單
+# 方式 B：手動自行決定下拉選單（全寬排列＋精簡標籤，手機與電腦皆完整顯示）
     st.markdown("#### 👆 或是自己從預算內清單直接挑選：")
     if len(filtered_meals) > 0:
-        pick_col1, pick_col2 = st.columns([2.2, 1])
-        with pick_col1:
-            meal_labels = [f"{m['店家與餐點']}（{m['價格']} 元｜{m['區域']}）" for m in filtered_meals]
-            chosen_idx = st.selectbox(
-                "自行選擇餐點",
-                range(len(filtered_meals)),
-                format_func=lambda i: meal_labels[i],
-                label_visibility="collapsed"
+        # 簡化店名（去掉過長的後綴）並把價格放最前面，一眼看清
+        def format_meal_label(m):
+            short_name = (
+                m["店家與餐點"]
+                .replace("銀記手擀刀切牛肉麵", "銀記牛肉麵")
+                .replace("蔣老爹麵食忠孝新生店", "蔣老爹麵食")
+                .replace("雞肉本家 光華店", "雞肉本家")
             )
-        with pick_col2:
-            if st.button("📝 選這餐並記帳", use_container_width=True):
-                picked = filtered_meals[chosen_idx]
-                recorded_type = selected_type if selected_type != "不限時段" else picked["時段"]
-                st.session_state.history.append({
-                    "消費時間": datetime.now().strftime("%H:%M"),
-                    "店家與餐點": picked["店家與餐點"],
-                    "用餐時段": recorded_type,
-                    "價格": int(picked["價格"])
-                })
-                st.session_state.candidate_meal = None
-                st.rerun()
+            return f"{m['價格']}元｜{short_name}"
+
+        meal_labels = [format_meal_label(m) for m in filtered_meals]
+        chosen_idx = st.selectbox(
+            "自行選擇餐點",
+            range(len(filtered_meals)),
+            format_func=lambda i: meal_labels[i],
+            label_visibility="collapsed"
+        )
+        # 顯示所選餐點的完整區域與地址預覽
+        preview_meal = filtered_meals[chosen_idx]
+        st.caption(f"📍 {preview_meal['區域']}（{preview_meal['店家地址']}）")
+
+        if st.button("📝 選這餐並記帳", use_container_width=True):
+            picked = filtered_meals[chosen_idx]
+            recorded_type = selected_type if selected_type != "不限時段" else picked["時段"]
+            st.session_state.history.append({
+                "消費時間": datetime.now().strftime("%H:%M"),
+                "店家與餐點": picked["店家與餐點"],
+                "用餐時段": recorded_type,
+                "價格": int(picked["價格"])
+            })
+            st.session_state.candidate_meal = None
+            st.rerun()
     else:
         st.caption("目前剩餘預算下已無可手動挑選的餐點。")
 
