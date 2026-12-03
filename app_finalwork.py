@@ -12,32 +12,83 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# 智慧雙模式配色（淺色：暖心便當風 ／ 深色：溫潤暖石板灰，非死黑）＋ RWD 與下拉選單優化
+# 精準同步雙模式配色（淺色：暖心便當風 ／ 深色：溫潤暖石板灰，非死黑）
 st.markdown("""
     <style>
-        /* === 1. 預設淺色模式（暖心便當風） === */
-        .stApp {
-            background-color: #FFFDF7;
-            color: #2C2520;
+        /* === 1. 淺色模式（暖心便當風） === */
+        html[data-custom-theme="light"] .stApp {
+            background-color: #FFFDF7 !important;
+            color: #2C2520 !important;
         }
-        header[data-testid="stHeader"] {
+        html[data-custom-theme="light"] header[data-testid="stHeader"] {
             background-color: transparent !important;
         }
-        [data-testid="stSidebar"] {
-            background-color: #F7F1E5;
+        html[data-custom-theme="light"] [data-testid="stSidebar"] {
+            background-color: #F7F1E5 !important;
         }
-        /* 淺色模式下的輸入框與下拉選單（乾淨白底＋深褐字＋暖米邊框） */
-        div[data-baseweb="input"] > div,
-        div[data-baseweb="select"] > div {
+        html[data-custom-theme="light"] h1,
+        html[data-custom-theme="light"] h2,
+        html[data-custom-theme="light"] h3,
+        html[data-custom-theme="light"] h4,
+        html[data-custom-theme="light"] p,
+        html[data-custom-theme="light"] label,
+        html[data-custom-theme="light"] [data-testid="stMetricValue"],
+        html[data-custom-theme="light"] [data-testid="stMetricLabel"] {
+            color: #2C2520 !important;
+        }
+        html[data-custom-theme="light"] div[data-baseweb="input"] > div,
+        html[data-custom-theme="light"] div[data-baseweb="select"] > div {
             background-color: #FFFFFF !important;
             color: #2C2520 !important;
-            border-color: #DFD3C3 !important;
+            border: 1px solid #DFD3C3 !important;
         }
-        div[data-baseweb="input"] input {
+        html[data-custom-theme="light"] div[data-baseweb="input"] input {
             color: #2C2520 !important;
             -webkit-text-fill-color: #2C2520 !important;
         }
-        /* 主要按鈕（焦糖暖橘色） */
+
+        /* === 2. 深色模式（溫潤暖石板灰 #2B2927，層次分明不死黑） === */
+        html[data-custom-theme="dark"] .stApp {
+            background-color: #2B2927 !important;
+            color: #F5F3F0 !important;
+        }
+        html[data-custom-theme="dark"] header[data-testid="stHeader"] {
+            background-color: transparent !important;
+        }
+        html[data-custom-theme="dark"] [data-testid="stSidebar"] {
+            background-color: #35322F !important;
+        }
+        html[data-custom-theme="dark"] h1,
+        html[data-custom-theme="dark"] h2,
+        html[data-custom-theme="dark"] h3,
+        html[data-custom-theme="dark"] h4,
+        html[data-custom-theme="dark"] p,
+        html[data-custom-theme="dark"] label,
+        html[data-custom-theme="dark"] [data-testid="stMetricValue"],
+        html[data-custom-theme="dark"] [data-testid="stMetricLabel"] {
+            color: #F5F3F0 !important;
+        }
+        html[data-custom-theme="dark"] div[data-baseweb="input"] > div,
+        html[data-custom-theme="dark"] div[data-baseweb="select"] > div {
+            background-color: #3C3935 !important;
+            color: #F5F3F0 !important;
+            border: 1px solid #635E57 !important;
+        }
+        html[data-custom-theme="dark"] div[data-baseweb="input"] input {
+            color: #F5F3F0 !important;
+            -webkit-text-fill-color: #F5F3F0 !important;
+        }
+        html[data-custom-theme="dark"] .stButton > button[kind="secondary"] {
+            background-color: #3C3935 !important;
+            color: #F5F3F0 !important;
+            border: 1px solid #635E57 !important;
+        }
+        html[data-custom-theme="dark"] .stButton > button[kind="secondary"]:hover {
+            border-color: #F39C12 !important;
+            color: #FDEBD0 !important;
+        }
+
+        /* === 3. 共通按鈕與 RWD 版面優化 === */
         .stButton > button[kind="primary"] {
             background-color: #E67E22 !important;
             border-color: #E67E22 !important;
@@ -48,46 +99,6 @@ st.markdown("""
             border-color: #D35400 !important;
             color: #FFFFFF !important;
         }
-
-        /* === 2. 深色模式（僅在明確為深色主題時觸發，採用有層次的暖石板灰 #2B2927） === */
-        [data-theme="dark"] .stApp,
-        html[data-theme="dark"] .stApp {
-            background-color: #2B2927 !important;
-            color: #F5F3F0 !important;
-        }
-        [data-theme="dark"] [data-testid="stSidebar"],
-        html[data-theme="dark"] [data-testid="stSidebar"] {
-            background-color: #35322F !important;
-        }
-        [data-theme="dark"] h1, [data-theme="dark"] h2, [data-theme="dark"] h3,
-        [data-theme="dark"] h4, [data-theme="dark"] p, [data-theme="dark"] label,
-        [data-theme="dark"] [data-testid="stMetricValue"],
-        [data-theme="dark"] [data-testid="stMetricLabel"] {
-            color: #F5F3F0 !important;
-        }
-        /* 深色模式下輸入框與選單比背景亮一階（#3C3935），清楚看得出框線不漏看 */
-        [data-theme="dark"] div[data-baseweb="input"] > div,
-        [data-theme="dark"] div[data-baseweb="select"] > div {
-            background-color: #3C3935 !important;
-            color: #F5F3F0 !important;
-            border: 1px solid #635E57 !important;
-        }
-        [data-theme="dark"] div[data-baseweb="input"] input {
-            color: #F5F3F0 !important;
-            -webkit-text-fill-color: #F5F3F0 !important;
-        }
-        /* 深色模式下的次要按鈕 */
-        [data-theme="dark"] .stButton > button[kind="secondary"] {
-            background-color: #3C3935 !important;
-            color: #F5F3F0 !important;
-            border: 1px solid #635E57 !important;
-        }
-        [data-theme="dark"] .stButton > button[kind="secondary"]:hover {
-            border-color: #F39C12 !important;
-            color: #FDEBD0 !important;
-        }
-
-        /* === 3. 共通版面與 RWD 優化 === */
         .block-container {
             padding-top: 2rem;
             padding-bottom: 2rem;
@@ -100,28 +111,31 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
-# 注入背景主題同步器：讓系統深淺色與 Streamlit 手動切換都能精準對應，絕不誤判
+# 注入精準亮度偵測器：直接讀取 Streamlit 原生背景顏色亮度，手動或系統切換 100% 同步
 components.html("""
     <script>
     const parentDoc = window.parent.document;
-    function syncThemeAttribute() {
-        // 偵測 Streamlit 實際套用的背景色亮度，判斷目前網頁處於淺色或深色模式
+    function syncCustomTheme() {
         const appEl = parentDoc.querySelector('.stApp');
         if (!appEl) return;
-        const stTheme = parentDoc.documentElement.getAttribute('data-theme');
-        const prefersDark = window.parent.matchMedia && window.parent.matchMedia('(prefers-color-scheme: dark)').matches;
-        // 檢查使用者是否已在 Streamlit 選單手動指定主題
-        const savedTheme = window.parent.localStorage.getItem('stActiveTheme-/-v1');
-        let isDark = false;
-        if (savedTheme) {
-            isDark = savedTheme.includes('Dark');
-        } else {
-            isDark = prefersDark;
+
+        // 暫時移除自訂屬性以讀取 Streamlit 原生渲染的實際背景色
+        const prev = parentDoc.documentElement.getAttribute('data-custom-theme');
+        parentDoc.documentElement.removeAttribute('data-custom-theme');
+        const bgColor = window.parent.getComputedStyle(appEl).backgroundColor;
+
+        const rgb = bgColor.match(/\\d+/g);
+        if (rgb && rgb.length >= 3) {
+            // 計算背景亮度 (0~255)，小於 128 代表 Streamlit 目前處於深色模式
+            const brightness = (parseInt(rgb[0]) * 299 + parseInt(rgb[1]) * 587 + parseInt(rgb[2]) * 114) / 1000;
+            const targetTheme = brightness < 128 ? 'dark' : 'light';
+            parentDoc.documentElement.setAttribute('data-custom-theme', targetTheme);
+        } else if (prev) {
+            parentDoc.documentElement.setAttribute('data-custom-theme', prev);
         }
-        parentDoc.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
     }
-    syncThemeAttribute();
-    setInterval(syncThemeAttribute, 600);
+    syncCustomTheme();
+    setInterval(syncCustomTheme, 300);
     </script>
 """, height=0, width=0)
 
