@@ -108,6 +108,18 @@ st.markdown("""
             white-space: normal !important;
             line-height: 1.4 !important;
         }
+        /* === 4. 隱藏右下角 Streamlit 皇冠浮水印與頂部工具列 === */
+        footer {
+            visibility: hidden !important;
+        }
+        [data-testid="stStatusWidget"],
+        [class*="viewerBadge_container"],
+        [class*="viewerBadge_link"],
+        [class*="profilePreview"],
+        div[class*="StatusWidget"] {
+            display: none !important;
+            visibility: hidden !important;
+        }
     </style>
 """, unsafe_allow_html=True)
 
